@@ -52,6 +52,14 @@ export default function ExperienceNav() {
       highlightTextColor="#101010"
       textColor="#f0f0f0"
       collapse="auto"
+      style={{
+        '--pn-font': '0.58rem',
+        '--pn-gap': '0.24rem',
+        '--pn-h': '2rem',
+        '--pn-inner': '2rem',
+        '--pn-x': '0.58rem',
+        '--pn-mark': '0.85rem'
+      }}
       ariaLabel="Primary navigation"
     />
   );

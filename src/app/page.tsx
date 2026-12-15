@@ -95,7 +95,7 @@ export default function Home() {
 
         <header className="hero__header hero__nav-header">
           <a className="hero__brand" href="#top" aria-label="Namascray home">
-            <NamascrayLogo />
+            <NamascrayLogo compact priority />
           </a>
           <div className="hero__nav">
             <ExperienceNav />
@@ -107,7 +107,7 @@ export default function Home() {
           <section className="hero__copy" aria-labelledby="hero-title">
             <h1 id="hero-title">Experiences made to be felt.</h1>
             <p className="hero__description">
-              We bring together sound, art, place, and people to create experiences that stay with you.
+              Namascray Experience brings together sound, art, place, and people to create experiences that stay with you.
             </p>
             <a className="hero__action" href="#work">
               <span>Explore our experiences</span>
@@ -178,7 +178,7 @@ export default function Home() {
         <div className="section-heading">
           <div>
             <div className="section-label">02 / Archive</div>
-            <h2 id="archive-title">Selected experiences</h2>
+            <h2 id="archive-title">Namascray Experience</h2>
           </div>
           <span className="section-index">Archive / 001</span>
         </div>

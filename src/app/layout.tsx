@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Namas",
-  description: "A Next.js frontend application.",
+  title: "Namascray Experience | Experiential nightlife and culture",
+  description: "Namascray Experience brings together sound, art, place, and people to create nightlife and cultural experiences that stay with you.",
 };
 
 export default function RootLayout({

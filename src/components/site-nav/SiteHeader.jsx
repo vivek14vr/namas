@@ -6,7 +6,7 @@ export default function SiteHeader({ edition = 'Experience archive / 001' }) {
   return (
     <header className="subpage__header">
       <Link className="subpage__brand" href="/" aria-label="Namascray home">
-        <NamascrayLogo />
+        <NamascrayLogo compact priority />
       </Link>
       <div className="subpage__nav">
         <GlobalNav />
