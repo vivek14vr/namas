@@ -493,7 +493,7 @@ const InfiniteMenu = ({
       last = now;
       layout();
       if (atlas.dirty) uploadAtlas();
-      if (state.started) state.reveal = Math.min(1, state.reveal + dt / (reduce ? 0.01 : 0.7));
+      if (state.started) state.reveal = reduce ? 1 : Math.min(1, state.reveal + dt / 0.7);
       const minSide = Math.min(state.width, state.height);
       if (drag.active) {
         if (drag.dx || drag.dy) {
@@ -503,7 +503,7 @@ const InfiniteMenu = ({
           state.orientation = quatNormalize(quatMultiply(quatAxisAngle(axis, angle), state.orientation));
           const blend = 1 - Math.exp(-dt * 30);
           state.axis = normalize(state.axis.map((value, index) => value + (axis[index] - value) * blend));
-          state.speed += (angle / dt - state.speed) * blend;
+          if (!reduce) state.speed += (angle / dt - state.speed) * blend;
           drag.dx = 0;
           drag.dy = 0;
         } else state.speed *= Math.exp(-dt * 14);
@@ -518,7 +518,7 @@ const InfiniteMenu = ({
         const pull = clamp(1 - state.speed / 1.4, 0, 1);
         if (angle > 0.0002 && pull > 0) {
           const axis = cross(currentTile, FRONT);
-          const step = angle * (1 - Math.exp(-dt * (state.target >= 0 ? 6 : 8))) * pull;
+          const step = reduce ? angle : angle * (1 - Math.exp(-dt * (state.target >= 0 ? 6 : 8))) * pull;
           if (Math.hypot(axis[0], axis[1], axis[2]) > 1e-6) state.orientation = quatNormalize(quatMultiply(quatAxisAngle(normalize(axis), step), state.orientation));
         } else if (state.target >= 0 && state.speed === 0) state.target = -1;
         state.front = goal;
@@ -535,7 +535,7 @@ const InfiniteMenu = ({
       const pullAmount = clamp(drag.active ? 1 : state.speed / 2.2, 0, 1);
       const target = rest + current.pullBack * pullAmount * RADIUS * 1.25 + (1 - state.reveal) * RADIUS * 1.5;
       if (!state.camera) state.camera = target + RADIUS;
-      state.camera += (target - state.camera) * (1 - Math.exp(-dt * 4.5));
+      state.camera += (target - state.camera) * (reduce ? 1 : 1 - Math.exp(-dt * 4.5));
       if (current.autoplay > 0 && !movingNow && !state.hovered && !state.focused && !reduce) {
         state.idle += dt;
         if (state.idle >= current.autoplay) {
@@ -545,7 +545,7 @@ const InfiniteMenu = ({
       } else state.idle = 0;
       measure();
       const shiftTarget = state.layout === 'stacked' ? Math.min(0.3, 72 / state.height) : 0;
-      state.shift += (shiftTarget - state.shift) * (1 - Math.exp(-dt * 6));
+      state.shift += (shiftTarget - state.shift) * (reduce ? 1 : 1 - Math.exp(-dt * 6));
       render();
       const busy = movingNow || Math.abs(target - state.camera) > 0.001 || Math.abs(shiftTarget - state.shift) > 0.0005 || Math.abs((movingNow ? 0 : 1) - state.settle) > 0.002 || state.reveal < 1 || atlas.dirty || !state.started;
       if (busy) raf = requestAnimationFrame(frame);
@@ -553,7 +553,11 @@ const InfiniteMenu = ({
         last = 0;
         if (current.autoplay > 0 && !state.hovered && !state.focused && !reduce) {
           clearTimeout(timer);
-          timer = window.setTimeout(wake, Math.max(16, (current.autoplay - state.idle) * 1000));
+          // The render loop sleeps while idle, so its next frame won't include this elapsed time.
+          timer = window.setTimeout(() => {
+            state.idle = current.autoplay;
+            wake();
+          }, Math.max(16, (current.autoplay - state.idle) * 1000));
         }
       }
     };
@@ -591,7 +595,7 @@ const InfiniteMenu = ({
       if (!drag.active || event.pointerId !== drag.id) return;
       drag.active = false;
       canvas.releasePointerCapture?.(event.pointerId);
-      if (drag.moved < 6 && performance.now() - drag.start < 450) {
+      if (event.type === 'pointerup' && drag.moved < 6 && performance.now() - drag.start < 450) {
         const index = pick(event.clientX, event.clientY);
         if (index >= 0 && index === state.front) activate(index);
         else if (index >= 0) goTo(index);
@@ -642,12 +646,17 @@ const InfiniteMenu = ({
       if (visible) {
         last = 0;
         wake();
+      } else {
+        clearTimeout(timer);
+        state.idle = 0;
       }
     });
     visibility.observe(root);
     layout();
     resize();
+    root.dataset.ready = '';
     return () => {
+      delete root.dataset.ready;
       alive = false;
       cancelAnimationFrame(raf);
       clearTimeout(timer);

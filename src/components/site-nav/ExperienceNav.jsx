@@ -5,10 +5,11 @@ import PillNav from '@/components/pill-nav/PillNav';
 
 const items = [
   { label: 'Home', href: '#top' },
-  { label: 'Artists', href: '/artists' },
+  { label: 'Sound', href: '#sound' },
+  { label: 'Artists', href: '#artists' },
   { label: 'Concerts', href: '/concerts' },
-  { label: 'Experiences', href: '#work' },
-  { label: 'Capabilities', href: '#capabilities' },
+  { label: 'Archive', href: '#work' },
+  { label: 'Production', href: '#capabilities' },
   { label: 'Story', href: '#story' },
   { label: 'Contact', href: '#contact' }
 ];
@@ -48,17 +49,18 @@ export default function ExperienceNav() {
       itemStyle="plain"
       hoverEffect="fill"
       indicator="dot"
-      highlightColor="#f0f0f0"
+      highlightColor="var(--button)"
       highlightTextColor="#101010"
       textColor="#f0f0f0"
       collapse="auto"
       style={{
-        '--pn-font': '0.58rem',
-        '--pn-gap': '0.24rem',
-        '--pn-h': '2rem',
-        '--pn-inner': '2rem',
-        '--pn-x': '0.58rem',
-        '--pn-mark': '0.85rem'
+        '--pn-font': '0.875rem',
+        '--pn-gap': '4px',
+        '--pn-h': '44px',
+        '--pn-inner': '44px',
+        '--pn-pad': '0px',
+        '--pn-x': 'clamp(10px, 1.2vw, 22px)',
+        '--pn-dot': 'var(--accent)'
       }}
       ariaLabel="Primary navigation"
     />

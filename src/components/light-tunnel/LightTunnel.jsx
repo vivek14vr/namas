@@ -229,6 +229,7 @@ const LightTunnel = ({
   mouseStrength = 0.1,
   clickSurge = true,
   intro = true,
+  paused = false,
   variation = 0,
   lightMode = false,
   dpr = undefined,
@@ -272,6 +273,7 @@ const LightTunnel = ({
     mouseStrength: Math.max(0, mouseStrength),
     clickSurge,
     intro,
+    paused,
     variation,
     lightMode,
     dpr
@@ -395,7 +397,7 @@ const LightTunnel = ({
       const s = settingsRef.current;
       const dt = last ? clamp((now - last) / 1000, 0.0005, 0.05) : 1 / 60;
       last = now;
-      const motion = reduce ? 0 : 1;
+      const motion = reduce || s.paused ? 0 : 1;
       time += dt * s.speed * motion;
       drift += dt * (s.speed + 0.2) * motion;
       surge.age += dt;

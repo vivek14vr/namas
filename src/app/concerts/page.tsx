@@ -32,7 +32,7 @@ export default function ConcertsPage() {
         <SiteHeader edition="Archive / concerts" />
         <div className="subpage__hero-content">
           <div className="subpage__hero-copy">
-            <p className="subpage__label">Concert archive / 02</p>
+            <p className="subpage__label">Concert archive</p>
             <h1>Nights built for a full room.</h1>
             <p>
               From first note to last light, we make concerts that feel less like a listing and more like a place you have been waiting to find.
@@ -44,7 +44,6 @@ export default function ConcertsPage() {
           </div>
           <div className="subpage__hero-note">
             <span>Live / place / memory</span>
-            <span>02 — 04</span>
           </div>
         </div>
       </section>
@@ -52,14 +51,14 @@ export default function ConcertsPage() {
       <section className="subpage__section concerts-feature" id="concerts" aria-labelledby="concerts-feature-title">
         <div className="subpage__section-heading">
           <div>
-            <p className="section-label">01 / Moments</p>
+            <p className="section-label">Moments</p>
             <h2 id="concerts-feature-title">Concerts in motion</h2>
           </div>
           <p>Every room has a tempo.</p>
         </div>
         <BorderGlowView
           className="concerts-feature__frame"
-          backgroundColor="#101010"
+          backgroundColor="#15181e"
           borderRadius={0}
           glowRadius={14}
           glowIntensity={0.42}
@@ -94,14 +93,14 @@ export default function ConcertsPage() {
 
       <section className="subpage__section concert-formats" aria-labelledby="concert-formats-title">
         <div className="concert-formats__heading">
-          <p className="section-label">02 / Formats</p>
+            <p className="section-label">Formats</p>
           <h2 id="concert-formats-title">Different rooms.<br />Same feeling.</h2>
         </div>
         <LocationAccordionView
           items={concertFormats}
           defaultIndex={0}
           accentColor="#f0f0f0"
-          overlayColor="#090909"
+          overlayColor="#111318"
           textColor="#f0f0f0"
           height={430}
           gap={8}
@@ -116,7 +115,7 @@ export default function ConcertsPage() {
       <section className="subpage__section subpage__cta" id="contact" aria-labelledby="concert-cta-title">
         <div className="subpage__cta-inner subpage__cta-inner--plain">
           <div>
-            <p className="section-label">03 / Bring us the room</p>
+            <p className="section-label">Bring us the room</p>
             <h2 id="concert-cta-title">Let’s make a night.</h2>
           </div>
           <form action="https://www.instagram.com/namascrayexperience/" method="get" target="_blank">
@@ -128,7 +127,7 @@ export default function ConcertsPage() {
               tintOpacity={0.04}
               textColor="#f0f0f0"
               lineColor="#f0f0f0"
-              baseColor="#090909"
+              baseColor="#111318"
               autoAnimate
             >
               <span>Start a conversation</span>

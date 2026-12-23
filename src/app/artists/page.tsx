@@ -46,7 +46,7 @@ export default function ArtistsPage() {
           className="subpage__tunnel"
           cableColor="#8c8c8c"
           pulseColor="#ffffff"
-          tunnelColor="#0b0b0b"
+          tunnelColor="#111318"
           brightness={0.9}
           glow={1.1}
           speed={0.04}
@@ -59,7 +59,7 @@ export default function ArtistsPage() {
 
         <div className="subpage__hero-content">
           <div className="subpage__hero-copy">
-            <p className="subpage__label">Artist archive / 01</p>
+            <p className="subpage__label">Artist archive</p>
             <h1>The people who make the room move.</h1>
             <p>
               A living roster of artists, selectors, and visual voices shaping the Namascray frequency.
@@ -71,7 +71,6 @@ export default function ArtistsPage() {
           </div>
           <div className="subpage__hero-note">
             <span>Sound / selection / stage</span>
-            <span>01 — 04</span>
           </div>
         </div>
       </section>
@@ -79,7 +78,7 @@ export default function ArtistsPage() {
       <section className="subpage__section artist-archive" id="roster" aria-labelledby="artist-roster-title">
         <div className="subpage__section-heading">
           <div>
-            <p className="section-label">01 / Roster</p>
+            <p className="section-label">Roster</p>
             <h2 id="artist-roster-title">Artist archive</h2>
           </div>
           <p>Move through the archive. Follow the signal.</p>
@@ -98,7 +97,7 @@ export default function ArtistsPage() {
             dim={0.34}
             theme="dark"
             accentColor="#f0f0f0"
-            backgroundColor="#0d0d0d"
+            backgroundColor="#15181e"
           />
         </div>
       </section>
@@ -106,7 +105,7 @@ export default function ArtistsPage() {
       <section className="subpage__section artist-statement" aria-labelledby="artist-statement-title">
         <div className="artist-statement__mark" aria-hidden="true">N</div>
         <div>
-          <p className="section-label">02 / The frequency</p>
+          <p className="section-label">The frequency</p>
           <h2 id="artist-statement-title">Right artist. Right room. Right now.</h2>
           <p>
             We build lineups around a feeling, not a formula—matching the artist, the audience, and the architecture of the night until everything locks into place.
@@ -117,7 +116,7 @@ export default function ArtistsPage() {
       <section className="subpage__section subpage__cta" id="contact" aria-labelledby="artist-cta-title">
         <BorderGlowView
           className="subpage__cta-frame"
-          backgroundColor="#101010"
+          backgroundColor="#15181e"
           borderRadius={0}
           glowRadius={12}
           glowIntensity={0.4}
@@ -126,7 +125,7 @@ export default function ArtistsPage() {
         >
           <div className="subpage__cta-inner">
             <div>
-              <p className="section-label">03 / Work with us</p>
+              <p className="section-label">Work with us</p>
               <h2 id="artist-cta-title">Bring the right energy.</h2>
             </div>
             <form action="https://www.instagram.com/namascrayexperience/" method="get" target="_blank">
@@ -138,7 +137,7 @@ export default function ArtistsPage() {
                 tintOpacity={0.04}
                 textColor="#f0f0f0"
                 lineColor="#f0f0f0"
-                baseColor="#090909"
+                baseColor="#111318"
                 autoAnimate
               >
                 <span>Start a conversation</span>

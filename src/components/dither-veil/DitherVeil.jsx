@@ -267,6 +267,7 @@ uniform float uLevels;
 uniform vec3 uInk;
 uniform vec3 uPaper;
 uniform vec3 uRimColor;
+uniform bool uTintReveal;
 uniform float uRim;
 uniform float uContrast;
 uniform float uBrightness;
@@ -359,6 +360,11 @@ void main() {
   vec3 raw = texture(tImage, photoUv).rgb;
   float plain = uKey * (1.0 - smoothstep(0.05, 0.22, distance(raw, uMatte)));
   vec3 photo = mix(mix(uInk, backdrop, uKey), mix(raw, backdrop, plain), within(photoUv));
+  if (uTintReveal) {
+    float light = dot(photo, vec3(0.2126, 0.7152, 0.0722));
+    vec3 mid = uRimColor * uRimColor;
+    photo = mix(mix(uInk, mid, smoothstep(0.0, 0.5, light)), uPaper, smoothstep(0.5, 1.0, light));
+  }
 
   vec2 point = vec2(cellUv.x, 1.0 - cellUv.y) * uSize;
   float mask = max(clamp(texture(tMask, cellUv).r * uHold, 0.0, 1.0), shockwave(point));
@@ -393,6 +399,7 @@ const DitherVeil = ({
   softness = 0.6,
   linger = 1,
   rimColor = '#a78bfa',
+  tintReveal = false,
   rim = 0,
   reverse = false,
   wander = false,
@@ -421,6 +428,7 @@ const DitherVeil = ({
       softness,
       linger,
       rimColor,
+      tintReveal,
       rim,
       reverse,
       wander,
@@ -436,7 +444,11 @@ const DitherVeil = ({
     if (!container) return undefined;
 
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const renderer = new Renderer({ dpr: Math.min(window.devicePixelRatio || 1, 2), alpha: transparentBackground, antialias: false });
+    const surface = document.createElement('canvas');
+    if (!surface.getContext('webgl2', { alpha: transparentBackground, antialias: false })) {
+      return undefined;
+    }
+    const renderer = new Renderer({ canvas: surface, dpr: Math.min(window.devicePixelRatio || 1, 2), alpha: transparentBackground, antialias: false });
     const gl = renderer.gl;
     const canvas = gl.canvas;
     canvas.style.display = 'block';
@@ -503,6 +515,7 @@ const DitherVeil = ({
       uInk: { value: [0, 0, 0] },
       uPaper: { value: [1, 1, 1] },
       uRimColor: { value: [1, 1, 1] },
+      uTintReveal: { value: 0 },
       uRim: { value: 0 },
       uContrast: { value: 1 },
       uBrightness: { value: 0 },
@@ -734,11 +747,12 @@ const DitherVeil = ({
       viewUniforms.uInk.value = hexToRgb(s.inkColor);
       viewUniforms.uPaper.value = hexToRgb(s.paperColor);
       viewUniforms.uRimColor.value = hexToRgb(s.rimColor);
+      viewUniforms.uTintReveal.value = s.tintReveal ? 1 : 0;
       viewUniforms.uRim.value = Math.min(Math.max(s.rim, 0), 0.95);
       viewUniforms.uContrast.value = s.contrast;
       viewUniforms.uBrightness.value = s.brightness;
       viewUniforms.uReverse.value = s.reverse ? 1 : 0;
-      const intro = image ? Math.min(1, (now - introStart) / INTRO_MS) : 0;
+      const intro = image ? (reducedMotion ? 1 : Math.min(1, (now - introStart) / INTRO_MS)) : 0;
       viewUniforms.uIntro.value = 1 - Math.pow(1 - intro, 2);
       renderer.render({ scene: viewMesh });
 

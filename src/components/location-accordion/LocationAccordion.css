@@ -1,6 +1,6 @@
 .location-accordion {
   --la-accent: #ffffff;
-  --la-overlay: #060010;
+  --la-overlay: #111318;
   --la-text: #ffffff;
   --la-gap: 10px;
   --la-radius: 16px;
@@ -27,7 +27,7 @@
   min-height: 0;
   overflow: hidden;
   border-radius: var(--la-radius);
-  background: #0a0713;
+  background: #171a21;
   box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.8);
   cursor: pointer;
   text-decoration: none;
