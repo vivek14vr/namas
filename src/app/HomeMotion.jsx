@@ -48,8 +48,8 @@ export function StageLights() {
   const { playing } = useContext(Playback);
   return (
     <LightTunnel className="hero__tunnel" aria-hidden="true"
-      cableColor="#958ab9" pulseColor="#ae7bff" tunnelColor="#111318"
-      speed={0.075} pulseSpeed={1.4} brightness={1.25} glow={1.5} cableCount={72}
+      cableColor="#979797" pulseColor="#efefef" tunnelColor="#111318"
+      speed={0.075} pulseSpeed={1.4} brightness={0.88} glow={1.2} cableCount={72}
       mouseInteraction={false} clickSurge={false} intro={false} paused={!playing} dpr={1}
     />
   );
@@ -73,9 +73,9 @@ export function Portrait({ src }) {
     <div className="hero__visual" aria-hidden="true">
       <Orbit />
       <DitherVeil className="hero__dither" src={src} fit="contain" pattern="floyd"
-        pixelSize={1.8} levels={3} palette="duotone" inkColor="#110e1d" paperColor="#f5eeff"
+        pixelSize={1.8} levels={3} palette="duotone" inkColor="#101010" paperColor="#f6f6f4"
         contrast={1.15} brightness={0.02} revealRadius={150} softness={0.75} linger={1.1}
-        rimColor="#b693ff" rim={0.24} tintReveal interactive={playing} wander={false} clickBurst
+        rimColor="#bdbdbd" rim={0.24} tintReveal interactive={playing} wander={false} clickBurst
         transparentBackground
       />
       <Image className="hero__still" src={src} alt="" fill unoptimized loading="eager" crossOrigin="anonymous" />
@@ -90,7 +90,7 @@ export function Archive({ items }) {
     <>
       <InfiniteMenu items={items} count={36} tileSize={0.58} zoom={1.5} pullBack={1.1}
         stretch={0.72} inertia={0.62} autoplay={playing ? 5 : 0} intro={false}
-        grayscale dim={0.42} theme="dark" accentColor="#e5dbff" backgroundColor="transparent"
+        grayscale dim={0.42} theme="dark" accentColor="#f1f1ef" backgroundColor="transparent"
       />
       <div className="archive__stills">
         {items.map(item => (

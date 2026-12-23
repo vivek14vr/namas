@@ -1,9 +1,9 @@
 .home {
-  --accent: #b693ff;
-  --button: #e5dbff;
-  --glow: #8542ff;
-  --paper: #f8f6ff;
-  --copy: #c7c4d2;
+  --accent: #bebfc0;
+  --button: #f1f1ef;
+  --glow: #ffffff75;
+  --paper: #f8f8f6;
+  --copy: #c4c5c6;
   --gutter: max(6vw, (100vw - 100rem) / 2);
   --ease-out: cubic-bezier(.2,.78,.2,1);
   color: var(--paper);
@@ -31,7 +31,7 @@
   grid-template-columns: minmax(0,1fr);
   grid-template-rows: auto 1fr auto;
   min-height: 100svh;
-  padding: clamp(1.25rem,3vh,2.75rem) var(--gutter);
+  padding: clamp(1rem,2.35vh,2rem) var(--gutter);
 }
 
 .hero > .hero__tunnel {
@@ -44,22 +44,21 @@
 
 .hero__header {
   display: grid;
-  grid-template-columns: 8rem minmax(0,1fr) 8rem;
+  grid-template-columns: var(--nav-logo-width) minmax(0,1fr) var(--nav-logo-width);
   align-items: center;
   position: relative;
   z-index: 3;
 }
 
 .hero__brand { justify-self: start; }
-.hero__header .namascray-logo { width: clamp(4.5rem,5.6vw,6.5rem); }
 .hero__nav { display: flex; justify-content: center; min-width: 0; }
 .hero__nav .pill-nav[data-collapsed] { justify-content: flex-end; }
 .hero__nav .pill-nav__panel {
   left: auto;
-  width: min(18rem,100vw - 2 * var(--gutter) - 4.5rem);
+  width: min(18rem, 100vw - 2 * var(--gutter) - var(--nav-logo-width) - .5rem);
   max-height: calc(100svh - 3rem);
   overflow: auto;
-  background: #222329;
+  background: #232426;
   box-shadow: 0 1rem 4rem #0007;
 }
 .hero__nav .pill-nav__bar { overflow: visible; }
@@ -99,7 +98,7 @@
   display: grid;
   grid-template-columns: 46% 54%;
   align-items: center;
-  padding-block: 2rem;
+  padding-block: 1rem 2rem;
 }
 
 .hero__copy { position: relative; z-index: 1; }
@@ -185,7 +184,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(105deg, transparent 30%, #a87aff80, transparent 70%);
+  background: linear-gradient(105deg, transparent 30%, #ffffffdb, transparent 70%);
   transform: translateX(-105%);
 }
 .home-button:is(:hover,:focus-visible)::before { transform: translateX(105%); transition: transform .7s; }
@@ -209,7 +208,7 @@
   position: absolute;
   pointer-events: none;
   inset: -20%;
-  background: radial-gradient(ellipse closest-side, #7f39ffcc, #8346ff59 43%, #753ae521 64%, transparent 94%);
+  background: radial-gradient(ellipse closest-side, #e5e5e559, #d7d7d723 43%, #d0d0d00d 64%, transparent 94%);
   animation: breathe 4s ease-in-out alternate infinite;
 }
 
@@ -245,7 +244,7 @@
   animation: orbit 12s linear infinite;
 }
 .hero__trail { stroke-width: 2; }
-.hero__spark { stroke-width: 6; stroke: #fffaff; filter: drop-shadow(0 0 6px var(--accent)); }
+.hero__spark { stroke-width: 6; stroke: #ffffff; filter: drop-shadow(0 0 6px var(--accent)); }
 .hero__orbit:first-child path { animation-delay: -6s; }
 
 .hero__scroll {
@@ -296,14 +295,14 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(#150f294d,#100c20b8 53%,#11131855), url("https://images.unsplash.com/photo-1492684223066-81342ee5ff30?q=80&w=1800&auto=format&fit=crop") center 60% / cover;
+  background: linear-gradient(#1010104d,#0c0c0cb8 53%,#11131855), url("https://images.unsplash.com/photo-1492684223066-81342ee5ff30?q=80&w=1800&auto=format&fit=crop") center 60% / cover;
   mask-image: linear-gradient(transparent, black 32% 72%,transparent);
-  background-color: #a38ad3;
+  background-color: #aaaaaa;
   background-blend-mode: normal, luminosity;
 }
 
-.manifesto h2 { font-size: clamp(3rem,6.35vw,8rem); text-shadow: 0 4px 35px #08061077; }
-.manifesto h2 em { color: #ceb4ff; }
+.manifesto h2 { font-size: clamp(3rem,6.35vw,8rem); text-shadow: 0 4px 35px #08080877; }
+.manifesto h2 em { color: #e1e1e1; }
 .section-heading {
   display: flex;
   align-items: baseline;
@@ -363,7 +362,7 @@
   z-index: -1;
   content: "";
   inset: -20% -10%;
-  background: radial-gradient(ellipse closest-side, #8943ff22, transparent);
+  background: radial-gradient(ellipse closest-side, #ffffff0c, transparent);
 }
 .contact h2 { font-size: clamp(5rem,11vw,14rem); }
 .contact p { margin: 1.5rem auto 2rem; }
@@ -444,8 +443,7 @@
 @media (max-width: 760px), (max-width: 1000px) and (orientation: portrait) {
   .home { --gutter: 6vw; }
   .hero { padding-block: 1rem 2.25rem; grid-template-rows: auto 1fr; }
-  .hero__header { grid-template-columns: auto 1fr 44px; gap: 1.2rem; }
-  .hero__header .namascray-logo { width: 3.8rem; }
+  .hero__header { grid-template-columns: auto 1fr 44px; gap: clamp(.6rem,4vw,1.2rem); }
   .hero__nav { grid-column: 3; grid-row: 1; }
   .hero__nav .pill-nav:not([data-collapsed]) { visibility: hidden; }
   .motion-toggle { grid-column: 2; grid-row: 1; }
@@ -467,7 +465,6 @@
 
 @media (max-width: 760px) and (max-height: 710px) {
   .hero { padding-block: .8rem 1.2rem; }
-  .hero__header .namascray-logo { width: 3.3rem; }
   .hero__content { padding-block: .5rem; gap: .5rem; }
   .hero__visual { width: min(84vw,39svh); }
   .hero h1 { font-size: clamp(3rem,8.6svh,3.8rem); margin-block: .7rem; }
@@ -505,14 +502,14 @@
   position: absolute;
   inset: -25%;
   pointer-events: none;
-  background: radial-gradient(closest-side,#7541eb54,#733bdd1f 63%,transparent);
+  background: radial-gradient(closest-side,#ededed21,#dddddd0b 63%,transparent);
 }
 
 .sound__art .record {
   display: grid;
   aspect-ratio: 1;
   border: none;
-  box-shadow: 0 2rem 3rem -1rem #03000b80;
+  box-shadow: 0 2rem 3rem -1rem #00000080;
 }
 
 .record__surface {
@@ -522,10 +519,10 @@
   place-items: center;
   border-radius: inherit;
   background:
-    radial-gradient(circle, transparent 67%,#07060f 68.5% 69%,#757082 69.5%,#070610 70%),
-    repeating-radial-gradient(circle, #05031277 0 1px, transparent 1.5px 3px),
-    repeating-conic-gradient(from -38deg,#0a0814 0deg,#211c36 35deg,#8473b0 52deg,#332956 65deg,
-      #161222 82deg,#090711 133deg,#312841 151deg,#0a0814 180deg);
+    radial-gradient(circle, transparent 67%,#090909 68.5% 69%,#787878 69.5%,#080808 70%),
+    repeating-radial-gradient(circle, #04040477 0 1px, transparent 1.5px 3px),
+    repeating-conic-gradient(from -38deg,#0a0a0a 0deg,#242424 35deg,#939393 52deg,#363636 65deg,
+      #181818 82deg,#090909 133deg,#303030 151deg,#0a0a0a 180deg);
 }
 
 .record__print {
@@ -534,7 +531,7 @@
   animation: turn 68s linear infinite;
 }
 
-.record__print text { font: 600 7.5px 'DM Sans Variable',sans-serif; fill: #eae3ff; letter-spacing: 2.45px; }
+.record__print text { font: 600 7.5px 'DM Sans Variable',sans-serif; fill: #eaeaea; letter-spacing: 2.45px; }
 .record__wave { stroke: var(--label); stroke-width: 1.6; stroke-linecap: round; transition: stroke .6s; }
 .record__wave line { transition: transform .55s var(--ease-out); }
 .record__label {
@@ -545,8 +542,8 @@
   border-radius: 50%;
   position: relative;
   background: radial-gradient(circle at 35% 24%,#fff6,transparent 60%),var(--label);
-  color: #120923;
-  box-shadow: 0 0 0 5px #12111a;
+  color: #101010;
+  box-shadow: 0 0 0 5px #111111;
   transition: background-color .6s;
 }
 .record__label .namascray-logo { width: 62%; }
@@ -565,7 +562,7 @@
   font-weight: 550;
   transition: color .25s,background-color .25s;
 }
-.sound__options button:hover { background: #b693ff30; }
+.sound__options button:hover { background: #ffffff20; }
 .sound__options button[aria-pressed=true] { background: var(--button); color: var(--background); }
 
 .sound__note, .collaborate p {

@@ -12,26 +12,26 @@ const sounds = [
     name: 'House',
     description: 'A steady kick, a loose bassline and a vocal you catch halfway through. House gives the first people on the floor a rhythm to settle into.',
     lobes: 6,
-    shade: '#bc92ff'
+    shade: '#d8d8d6'
   },
   {
     name: 'Techno',
     description: 'A drum pattern repeats. A hi-hat opens just a little wider. On a big sound system, those tiny shifts can move the whole room.',
     lobes: 12,
-    shade: '#9484ff'
+    shade: '#a6a7a8'
   },
   {
     name: 'Melodic',
     description: 'Long synth lines rise over a low pulse. The melody falls away, the crowd fills the silence, and the same phrase lands differently when it returns.',
     lobes: 3,
-    shade: '#dcabff'
+    shade: '#f4f4f2'
   }
 ];
 
 // Decorative radial print. Each selection has its own rhythm and silhouette.
 function Record({ sound, playing }) {
   return (
-    <GlareHover className="record" width="100%" borderRadius="50%" glareColor="#dac2ff"
+    <GlareHover className="record" width="100%" borderRadius="50%" glareColor="#ffffff"
       glareSize={42} glareOpacity={0.26} transitionDuration={1100} rimGlint={false}
       mode={playing ? 'hover' : 'off'}>
       <div className="record__surface" aria-hidden="true" style={{ '--label': sound.shade }}>
@@ -53,7 +53,7 @@ function Record({ sound, playing }) {
                 + 16 * Math.pow(Math.sin(phase * 19), 2);
               return (
                 <line key={i} y2="-1" vectorEffect="non-scaling-stroke"
-                  style={{ transform: `rotate(${i * 2}deg) translateY(-84px) scaleY(${size})` }} />
+                  style={{ transform: `rotate(${i * 2}deg) translateY(-84px) scaleY(${Math.round(size * 100) / 100})` }} />
               );
             })}
           </g>
