@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import RecordWave from './RecordWave';
+import { artists } from './artists/roster';
 import NamascrayLogo from '@/components/brand/NamascrayLogo';
 import AnimatedContent from '@/components/react-bits/AnimatedContent';
 import GlareHover from '@/components/react-bits/GlareHover';
@@ -11,19 +13,19 @@ const sounds = [
   {
     name: 'House',
     description: 'A steady kick, a loose bassline and a vocal you catch halfway through. House gives the first people on the floor a rhythm to settle into.',
-    lobes: 6,
+    lobes: 6, bpm: 124, decay: 5,
     shade: '#d8d8d6'
   },
   {
     name: 'Techno',
     description: 'A drum pattern repeats. A hi-hat opens just a little wider. On a big sound system, those tiny shifts can move the whole room.',
-    lobes: 12,
+    lobes: 12, bpm: 138, decay: 7,
     shade: '#a6a7a8'
   },
   {
     name: 'Melodic',
     description: 'Long synth lines rise over a low pulse. The melody falls away, the crowd fills the silence, and the same phrase lands differently when it returns.',
-    lobes: 3,
+    lobes: 3, bpm: 112, decay: 3,
     shade: '#f4f4f2'
   }
 ];
@@ -46,17 +48,7 @@ function Record({ sound, playing }) {
               </textPath>
             ))}
           </text>
-          <g className="record__wave">
-            {Array.from({ length: 180 }, (_, i) => {
-              const phase = i * Math.PI / 90;
-              const size = 8 + 44 * Math.pow(.5 + .5 * Math.cos(sound.lobes * phase), 2)
-                + 16 * Math.pow(Math.sin(phase * 19), 2);
-              return (
-                <line key={i} y2="-1" vectorEffect="non-scaling-stroke"
-                  style={{ transform: `rotate(${i * 2}deg) translateY(-84px) scaleY(${Math.round(size * 100) / 100})` }} />
-              );
-            })}
-          </g>
+          <RecordWave sound={sound} playing={playing} />
         </svg>
         <div className="record__label"><NamascrayLogo tone="black" compact /></div>
       </div>
@@ -93,12 +85,9 @@ export function SoundExplorer() {
   );
 }
 
-const artistRows = [
-  ['Black Coffee', 'Kohra', 'ARTBAT', 'Anish Sood', 'Mathame', 'Avantika Bakshi', 'Oliver Huntemann'],
-  ['SEQU3L', 'Shaun Moses', 'Audio Units', 'Blurry Slur', 'Sixth Ocean', '8 Bit Culprit', 'Alexander Alar']
-];
-
-const loops = artistRows.map(row => row.map(name => ({ node: name })));
+const loops = [artists.slice(0, 7), artists.slice(7)].map(row => row.map(({ id, name }) => ({
+  node: name, ariaLabel: name, href: '/artists#' + id
+})));
 
 export function ArtistLoop() {
   const playing = useMotionPlaying();
@@ -118,7 +107,7 @@ export function ArtistLoop() {
       <div id="artist-names">
         {showList ? (
           <ul className="artists__list">
-            {artistRows.flat().map(name => <li key={name}>{name}</li>)}
+            {artists.map(({ id, name }) => <li key={id}><a href={'/artists#' + id}>{name}</a></li>)}
           </ul>
         ) : loops.map((logos, i) => (
           <LogoLoop key={i} logos={logos} speed={i ? 31 : 40} direction={i ? 'right' : 'left'}
@@ -132,11 +121,42 @@ export function ArtistLoop() {
 }
 
 const collaborations = [
-  ['Artists & agents', 'Send a recent live set or mix, your home base and the dates you’re touring India. Include a booking contact so we can follow up.'],
-  ['Venues & hosts', 'Tell us where the space is, how many people it holds and when it’s available. Photos of the stage and dance floor help us picture the setup.'],
-  ['Visual artists & designers', 'Share a reel or a few images from a lighting, projection or installation project. We’d love to see how the work changes with a crowd in the room.'],
-  ['Brand partners', 'Tell us who you’d like to reach and what you’d like them to experience. A location, a timeline and a rough idea are enough to start.']
+  ['Artists & agents', 'Send a recent live set or mix, your home base and the dates you’re touring India. Include a booking contact so we can follow up.', 'Artist or agency\nName: \nHome base: \nIndia dates: \nLive set or mix: \nBooking contact: '],
+  ['Venues & hosts', 'Tell us where the space is, how many people it holds and when it’s available. Photos of the stage and dance floor help us picture the setup.', 'Venue or host\nLocation: \nCapacity: \nAvailable dates: \nStage and floor photos: \nContact: '],
+  ['Visual artists & designers', 'Share a reel or a few images from a lighting, projection or installation project. We’d love to see how the work changes with a crowd in the room.', 'Visuals and design\nName: \nDiscipline: \nProject: \nReel or photos: \nContact: '],
+  ['Brand partners', 'Tell us who you’d like to reach and what you’d like them to experience. A location, a timeline and a rough idea are enough to start.', 'Brand partnership\nBrand: \nAudience: \nIdea: \nLocation and timing: \nContact: ']
 ];
+
+function BriefActions({ template }) {
+  const [status, setStatus] = useState('');
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(template);
+      setStatus('Copied');
+    } catch {
+      setStatus('Select and copy the brief below.');
+    }
+  }
+
+  return (
+    <>
+      <div className="brief-actions">
+        <a className="text-link" href="https://www.instagram.com/namascrayexperience/" target="_blank" rel="noreferrer">
+          Instagram <span aria-hidden="true">↗</span>
+        </a>
+        <button type="button" className="text-link" onClick={copy} aria-live="polite">
+          {status === 'Copied' ? 'Copied ✓' : 'Copy brief'}
+        </button>
+      </div>
+      {status && status !== 'Copied' && (
+        <label className="brief-template">{status}
+          <textarea readOnly value={template} rows={6} onFocus={event => event.target.select()} />
+        </label>
+      )}
+    </>
+  );
+}
 
 export function Collaborate() {
   const playing = useMotionPlaying();
@@ -147,10 +167,11 @@ export function Collaborate() {
         <p>What to include in your first message.</p>
       </div>
       <AnimatedContent enabled={playing} distance={20} stagger={0.08} className="collaborate__options">
-        {collaborations.map(([name, note]) => (
+        {collaborations.map(([name, note, template]) => (
           <details key={name} name="collaboration" open={name === collaborations[0][0]}>
             <summary>{name}<span aria-hidden="true" /></summary>
             <p>{note}</p>
+            <BriefActions template={template} />
           </details>
         ))}
       </AnimatedContent>

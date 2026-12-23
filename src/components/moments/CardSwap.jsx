@@ -1,5 +1,6 @@
 'use client';
 
+import DeferredPhoto from '@/components/DeferredPhoto';
 import { Children, forwardRef, isValidElement, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef } from 'react';
 import './CardSwap.css';
 
@@ -85,7 +86,7 @@ const ItemCard = ({ item }) => (
       )}
       {item.image && (
         <div className="card-swap-media">
-          <img src={item.image} alt={item.alt ?? item.title ?? ''} draggable="false" />
+          <DeferredPhoto src={item.image} alt={item.alt ?? item.title ?? ''} />
         </div>
       )}
     </div>
@@ -105,6 +106,7 @@ const CardSwap = forwardRef(
       visibleCards = 4,
       delay = 4000,
       autoplay = true,
+      motion = true,
       pauseOnHover = true,
       draggable = true,
       speed = 1,
@@ -150,7 +152,8 @@ const CardSwap = forwardRef(
       skew: skewAmount,
       visible,
       delay,
-      autoplay,
+      autoplay: motion && autoplay,
+      motion,
       pauseOnHover,
       draggable,
       speed: clamp(speed, 0.1, 4),
@@ -173,7 +176,7 @@ const CardSwap = forwardRef(
       const root = rootRef.current;
       const stage = stageRef.current;
       if (!root || !stage || !count) return undefined;
-      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
       const now = performance.now();
       const s0 = settingsRef.current;
       const deck = Array.from({ length: count }, (_, index) => ({
@@ -267,15 +270,26 @@ const CardSwap = forwardRef(
         const settings = settingsRef.current;
         const dt = state.last ? Math.min(0.05, (time - state.last) / 1000) : 1 / 60;
         state.last = time;
+        if (reducedMotion.matches || !settings.motion) {
+          state.spread = state.px = state.py = 0;
+          writeStage(settings);
+          for (const card of deck) {
+            Object.assign(card, slot(card.pos, settings), { phase: 'rest', top: 0, hold: 0, under: false });
+            for (const axis of AXES) card.v[axis] = 0;
+            write(card, settings);
+          }
+          state.last = 0;
+          return;
+        }
         const speedValue = settings.speed;
         const restOmega = TAU * 1.7 * speedValue;
-        const restZeta = reduce ? 1 : 1 - 0.72 * settings.bounce;
+        const restZeta = 1 - 0.72 * settings.bounce;
         const exitOmega = TAU * 1.9 * speedValue;
         let busy = false;
-        const spreadTarget = state.hovered && !reduce ? settings.hoverSpread : 0;
+        const spreadTarget = state.hovered ? settings.hoverSpread : 0;
         [state.spread, state.spreadV] = scalar(state.spread, state.spreadV, spreadTarget, TAU * 1.4, 0.9, dt);
-        [state.px, state.pvx] = scalar(state.px, state.pvx, reduce ? 0 : state.tx, TAU * 1.1, 1, dt);
-        [state.py, state.pvy] = scalar(state.py, state.pvy, reduce ? 0 : state.ty, TAU * 1.1, 1, dt);
+        [state.px, state.pvx] = scalar(state.px, state.pvx, state.tx, TAU * 1.1, 1, dt);
+        [state.py, state.pvy] = scalar(state.py, state.pvy, state.ty, TAU * 1.1, 1, dt);
         if (Math.abs(state.spread - spreadTarget) > 0.0005 || Math.abs(state.spreadV) > 0.0005 || Math.abs(state.px - state.tx) > 0.05 || Math.abs(state.py - state.ty) > 0.05 || Math.abs(state.pvx) + Math.abs(state.pvy) > 0.05) busy = true;
         writeStage(settings);
         for (const card of deck) {
@@ -321,7 +335,7 @@ const CardSwap = forwardRef(
       };
       const paused = () => {
         const settings = settingsRef.current;
-        return !settings.autoplay || count < 2 || (settings.pauseOnHover && state.overCard) || state.drag || !state.inView || document.visibilityState === 'hidden';
+        return reducedMotion.matches || !settings.autoplay || count < 2 || (settings.pauseOnHover && state.overCard) || state.drag || !state.inView || document.visibilityState === 'hidden';
       };
       const schedule = () => {
         clearTimeout(state.timer);
@@ -329,7 +343,7 @@ const CardSwap = forwardRef(
         if (paused()) return;
         state.timer = window.setTimeout(() => {
           state.timer = 0;
-          shift(1);
+          if (!paused()) shift(1);
         }, Math.max(400, settingsRef.current.delay));
       };
       const settleOrder = (time, stagger) => {
@@ -527,7 +541,7 @@ const CardSwap = forwardRef(
           wake();
         }
       };
-      if (intro && !reduce) {
+      if (intro && !reducedMotion.matches && s0.motion) {
         deck.forEach(card => {
           card.from = 0;
           card.hold = now + (card.pos * 70) / s0.speed;

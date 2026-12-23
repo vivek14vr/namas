@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import DeferredPhoto from '@/components/DeferredPhoto';
 import { gsap } from 'gsap';
 
 import './LocationAccordion.css';
@@ -32,13 +33,13 @@ const LocationAccordion = ({
   trigger = 'hover',
   showLabels = true,
   grayscale = true,
+  label = 'Production services',
   className = ''
 }) => {
   const rootRef = useRef(null);
   const panelRefs = useRef([]);
   const mediaRefs = useRef([]);
-  const barRefs = useRef([]);
-  const textRefs = useRef([]);
+  const buttons = useRef([]);
   const timelineRef = useRef(null);
   const firstRunRef = useRef(true);
   const mediaSizeRef = useRef(320);
@@ -46,10 +47,6 @@ const LocationAccordion = ({
   const vertical = orientation === 'vertical';
   const count = items.length;
   const [active, setActive] = useState(Math.min(Math.max(defaultIndex, 0), Math.max(count - 1, 0)));
-  const prefersReduced =
-    typeof window !== 'undefined' && window.matchMedia
-      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      : false;
 
   const applyLayout = useCallback(
     animate => {
@@ -61,15 +58,14 @@ const LocationAccordion = ({
       const mediaSize = mediaSizeRef.current;
 
       timelineRef.current?.kill();
-      const durationValue = animate && !prefersReduced ? duration : 0;
+      const paused = rootRef.current?.closest('[data-paused=true]') || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const durationValue = animate && !paused ? duration : 0;
       const timeline = gsap.timeline();
 
       panels.forEach((panel, index) => {
         if (!panel) return;
         const isActive = index === active;
         const media = mediaRefs.current[index];
-        const bar = barRefs.current[index];
-        const text = textRefs.current[index];
         const rotation = isActive ? 0 : index < active ? tilt : -tilt;
         const rotationProps = vertical ? { rotateX: -rotation } : { rotateY: rotation };
 
@@ -87,24 +83,11 @@ const LocationAccordion = ({
               x: vertical ? 0 : isActive ? 0 : shift,
               y: vertical ? (isActive ? 0 : shift) : 0,
               '--la-gray': gray,
-              '--la-dim': isActive ? 0 : 0.35,
               duration: durationValue,
               ease
             },
             0
           );
-        }
-
-        if (showLabels && bar && text) {
-          if (isActive) {
-            timeline.to(
-              [bar, text],
-              { opacity: 1, x: 0, duration: durationValue, ease, stagger: prefersReduced ? 0 : stagger },
-              0
-            );
-          } else {
-            timeline.to([bar, text], { opacity: 0, x: -14, duration: durationValue * 0.6, ease }, 0);
-          }
         }
       });
 
@@ -118,9 +101,6 @@ const LocationAccordion = ({
       expandRatio,
       grayscale,
       parallax,
-      prefersReduced,
-      showLabels,
-      stagger,
       tilt,
       vertical
     ]
@@ -141,47 +121,33 @@ const LocationAccordion = ({
     };
 
     measure();
+    firstRunRef.current = false;
     const resizeObserver = new ResizeObserver(measure);
     resizeObserver.observe(element);
-    return () => resizeObserver.disconnect();
+    return () => {
+      resizeObserver.disconnect();
+      timelineRef.current?.kill();
+    };
   }, [applyLayout, count, expandRatio, gap, vertical]);
 
-  useEffect(() => {
-    applyLayout(!firstRunRef.current);
-    firstRunRef.current = false;
-  }, [applyLayout]);
-
-  useEffect(
-    () => () => {
-      timelineRef.current?.kill();
-    },
-    []
-  );
-
-  const handleEnter = index => {
-    if (trigger === 'hover') setActive(index);
-  };
-
-  const handleClick = (index, event) => {
-    if (index !== active) {
-      event.preventDefault();
-      setActive(index);
-    }
-  };
-
   const handleKeyDown = (index, event) => {
-    if (!count) return;
-    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
-      event.preventDefault();
-      setActive((index + 1) % count);
-    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
-      event.preventDefault();
-      setActive((index - 1 + count) % count);
-    }
+    const positions = {
+      ArrowRight: (index + 1) % count,
+      ArrowDown: (index + 1) % count,
+      ArrowLeft: (index + count - 1) % count,
+      ArrowUp: (index + count - 1) % count,
+      Home: 0,
+      End: count - 1
+    };
+    const next = positions[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    setActive(next);
+    buttons.current[next]?.focus({ preventScroll: true });
   };
 
   return (
-    <div
+    <ul
       ref={rootRef}
       className={`location-accordion${vertical ? ' location-accordion--vertical' : ''}${className ? ` ${className}` : ''}`}
       style={{
@@ -190,49 +156,54 @@ const LocationAccordion = ({
         '--la-text': textColor,
         '--la-gap': `${gap}px`,
         '--la-radius': `${radius}px`,
-        height: vertical ? `${Math.round(height * 1.6)}px` : `${height}px`
+        '--la-height': `${vertical ? height * 1.6 : height}px`,
+        '--la-delay': `${stagger}s`
       }}
-      role="list"
-      aria-label="Location image accordion"
+      aria-label={label}
     >
       {items.map((item, index) => {
         const isActive = index === active;
-        const Tag = item.link ? 'a' : 'div';
-
         return (
-          <Tag
-            key={`${item.label}-${index}`}
-            ref={element => (panelRefs.current[index] = element)}
+          <li
+            key={item.label}
+            ref={element => { panelRefs.current[index] = element; }}
             className={`location-accordion__panel${isActive ? ' location-accordion__panel--active' : ''}`}
-            style={{ borderRadius: `${radius}px` }}
-            href={item.link || undefined}
-            onClick={event => handleClick(index, event)}
-            onMouseEnter={() => handleEnter(index)}
-            onFocus={() => setActive(index)}
+            onPointerEnter={event => {
+              if (trigger === 'hover' && event.pointerType === 'mouse' && !rootRef.current.matches(':focus-within')) setActive(index);
+            }}
             onKeyDown={event => handleKeyDown(index, event)}
-            role="listitem"
-            tabIndex={0}
-            aria-current={isActive ? 'true' : undefined}
-            aria-label={item.label}
           >
-            <span className="location-accordion__frame">
-              <span className="location-accordion__media" ref={element => (mediaRefs.current[index] = element)}>
-                <img src={item.image} alt={item.alt || item.label || ''} draggable="false" />
-              </span>
-              <span className="location-accordion__overlay" aria-hidden="true" />
-            </span>
-            {showLabels && (
-              <span className="location-accordion__label" aria-hidden="true">
-                <span className="location-accordion__bar" ref={element => (barRefs.current[index] = element)} />
-                <span className="location-accordion__text" ref={element => (textRefs.current[index] = element)}>
-                  {item.label}
+            <button
+              ref={element => { buttons.current[index] = element; }}
+              className="location-accordion__select"
+              type="button"
+              aria-label={item.label}
+              aria-pressed={isActive}
+              onClick={() => setActive(index)}
+              onFocus={() => setActive(index)}
+            >
+              <span className="location-accordion__frame">
+                <span className="location-accordion__media" ref={element => { mediaRefs.current[index] = element; }}>
+                  <DeferredPhoto src={item.image} alt={item.alt || ''} />
                 </span>
+                <span className="location-accordion__overlay" />
               </span>
+              {showLabels && <span className="location-accordion__label">{item.label}</span>}
+            </button>
+            {isActive && (
+              <div className="location-accordion__detail">
+                {item.description && <p>{item.description}</p>}
+                {item.link && (
+                  <a href={item.link} aria-label={item.action ? item.action + ' · ' + item.label : item.label}>
+                    {item.action || item.label} <span aria-hidden="true">↗</span>
+                  </a>
+                )}
+              </div>
             )}
-          </Tag>
+          </li>
         );
       })}
-    </div>
+    </ul>
   );
 };
 

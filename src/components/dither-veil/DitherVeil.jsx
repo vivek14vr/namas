@@ -3,10 +3,10 @@
 import { useEffect, useRef } from 'react';
 import { Renderer, Program, Mesh, Triangle, Texture, RenderTarget } from 'ogl';
 
+import { getWebGL } from '@/components/webgl';
 import './DitherVeil.css';
 
-const DEFAULT_SRC =
-  'https://images.unsplash.com/photo-1737071371043-761e02b1ef95?q=80&w=1400&auto=format&fit=crop';
+const DEFAULT_SRC = '/media/portrait.webp';
 
 const ORDERED = { bayer: 0, noise: 1, lines: 2 };
 
@@ -445,16 +445,19 @@ const DitherVeil = ({
 
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const surface = document.createElement('canvas');
-    if (!surface.getContext('webgl2', { alpha: transparentBackground, antialias: false })) {
-      return undefined;
-    }
+    if (!getWebGL(surface, { alpha: transparentBackground, antialias: false })) return;
     const renderer = new Renderer({ canvas: surface, dpr: Math.min(window.devicePixelRatio || 1, 2), alpha: transparentBackground, antialias: false });
     const gl = renderer.gl;
     const canvas = gl.canvas;
     canvas.style.display = 'block';
     canvas.style.width = '100%';
     canvas.style.height = '100%';
-    container.appendChild(canvas);
+    let raf = 0;
+    const showPoster = () => {
+      delete container.dataset.ready;
+      cancelAnimationFrame(raf);
+      raf = 0;
+    };
 
     const floatMask = renderer.isWebgl2 && !!renderer.getExtension('EXT_color_buffer_float');
     const geometry = new Triangle(gl);
@@ -534,6 +537,13 @@ const DitherVeil = ({
     const maskMesh = new Mesh(gl, { geometry, program: program(maskFragment, maskUniforms) });
     const viewMesh = new Mesh(gl, { geometry, program: program(viewFragment, viewUniforms, transparentBackground) });
 
+    if (![maskMesh, viewMesh].every(mesh => gl.getProgramParameter(mesh.program.program, gl.LINK_STATUS))) {
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      return;
+    }
+    container.appendChild(canvas);
+    canvas.addEventListener('webglcontextlost', showPoster);
+
     const sampler = document.createElement('canvas');
     const samplerContext = sampler.getContext('2d', { willReadFrequently: true });
 
@@ -544,7 +554,6 @@ const DitherVeil = ({
     let width = 1;
     let height = 1;
     let visible = true;
-    let raf = 0;
     let last = performance.now();
     let trailUntil = 0;
     let presence = 0;
@@ -651,6 +660,10 @@ const DitherVeil = ({
       const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
       last = now;
 
+      if (!s.interactive) {
+        pointer.inside = false;
+        bursts.length = 0;
+      }
       const wanderOn = s.interactive && s.wander && !reducedMotion;
       let targetX = pointer.x;
       let targetY = pointer.y;
@@ -752,9 +765,13 @@ const DitherVeil = ({
       viewUniforms.uContrast.value = s.contrast;
       viewUniforms.uBrightness.value = s.brightness;
       viewUniforms.uReverse.value = s.reverse ? 1 : 0;
-      const intro = image ? (reducedMotion ? 1 : Math.min(1, (now - introStart) / INTRO_MS)) : 0;
+      const intro = image ? (reducedMotion || !s.interactive ? 1 : Math.min(1, (now - introStart) / INTRO_MS)) : 0;
       viewUniforms.uIntro.value = 1 - Math.pow(1 - intro, 2);
       renderer.render({ scene: viewMesh });
+      // Only replace the server-rendered artwork after a complete, successful frame.
+      if (intro === 1 && !container.hasAttribute('data-ready') && !gl.isContextLost() && gl.getError() === gl.NO_ERROR) {
+        container.dataset.ready = '';
+      }
 
       const busy =
         pointer.inside || wanderOn || presence > 0.002 || bursts.length > 0 || now < trailUntil || (image && intro < 1);
@@ -762,7 +779,7 @@ const DitherVeil = ({
     };
 
     const wake = () => {
-      if (raf || !visible) return;
+      if (raf || !visible || gl.isContextLost()) return;
       last = performance.now();
       raf = requestAnimationFrame(frame);
     };
@@ -811,6 +828,10 @@ const DitherVeil = ({
       bursts.push({ x: pointer.x, y: pointer.y, start: performance.now() });
       if (bursts.length > MAX_BURSTS) bursts.shift();
     };
+    const onUp = e => {
+      if (e.pointerType !== 'mouse') onLeave();
+    };
+    container.addEventListener('pointerup', onUp, { passive: true });
     container.addEventListener('pointermove', onMove, { passive: true });
     container.addEventListener('pointerenter', onMove, { passive: true });
     container.addEventListener('pointerdown', onDown, { passive: true });
@@ -832,7 +853,9 @@ const DitherVeil = ({
     wake();
 
     return () => {
-      cancelAnimationFrame(raf);
+      canvas.removeEventListener('webglcontextlost', showPoster);
+      container.removeEventListener('pointerup', onUp);
+      showPoster();
       wakeRef.current = () => {};
       resizeObserver.disconnect();
       intersectionObserver.disconnect();

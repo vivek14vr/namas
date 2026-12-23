@@ -1,5 +1,7 @@
 'use client';
 
+import Image from 'next/image';
+
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import './PillNav.css';
 
@@ -561,7 +563,7 @@ const PillNav = ({
       {logo && (
         <span ref={logoRef} className={['pill-nav__logo', joined ? '' : 'pill-nav__surface'].filter(Boolean).join(' ')}>
           <LinkComponent href={logoHref} className="pill-nav__logo-link" aria-label={logoAlt} onPointerEnter={spin}>
-            <span ref={markRef} className="pill-nav__mark">{typeof logo === 'string' ? <img src={logo} alt="" draggable={false} /> : logo}</span>
+            <span ref={markRef} className="pill-nav__mark">{typeof logo === 'string' ? <Image src={logo} width={64} height={64} unoptimized alt="" draggable={false} /> : logo}</span>
           </LinkComponent>
           {!joined && <span className="pill-nav__rim" />}
         </span>

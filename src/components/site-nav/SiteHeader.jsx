@@ -1,17 +1,17 @@
-import Link from 'next/link';
 import NamascrayLogo from '@/components/brand/NamascrayLogo';
-import GlobalNav from '@/components/site-nav/GlobalNav';
+import ExperienceNav from './ExperienceNav';
+import { MotionToggle } from '@/app/HomeMotion';
 
-export default function SiteHeader({ edition = 'Experience archive' }) {
+export default function SiteHeader({ home = false }) {
   return (
-    <header className="subpage__header">
-      <Link className="subpage__brand" href="/" aria-label="Namascray home">
+    <header className="hero__header">
+      <a className="hero__brand" href={home ? '#top' : '/'} aria-label="Namascray home">
         <NamascrayLogo compact priority />
-      </Link>
-      <div className="subpage__nav">
-        <GlobalNav />
+      </a>
+      <div className="hero__nav">
+        <ExperienceNav />
       </div>
-      <span className="subpage__edition">{edition}</span>
+      <MotionToggle />
     </header>
   );
 }

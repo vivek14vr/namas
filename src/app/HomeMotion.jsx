@@ -2,6 +2,8 @@
 
 import { createContext, useContext, useRef, useState, useSyncExternalStore } from 'react';
 import Image from 'next/image';
+import { useNearViewport } from '@/components/DeferredPhoto';
+import { replaceMissingPhoto } from '@/components/photos';
 import LightTunnel from '@/components/light-tunnel/LightTunnel';
 import DitherVeil from '@/components/dither-veil/DitherVeil';
 import InfiniteMenu from '@/components/artist-showcase/InfiniteMenu';
@@ -16,13 +18,25 @@ function subscribe(listener) {
   return () => query.removeEventListener('change', listener);
 }
 
-export function HomeMotion({ children }) {
-  const [paused, setPaused] = useState(false);
-  const reduced = useSyncExternalStore(subscribe, () => window.matchMedia(preference).matches, () => false);
-  const playing = !reduced && !paused;
+const pauseKey = 'namas-motion-paused';
+
+function savedPause() {
+  try { return localStorage.getItem(pauseKey) === 'true'; }
+  catch { return false; }
+}
+
+export function SiteMotion({ children }) {
+  const [override, setOverride] = useState(null);
+  const reduced = useSyncExternalStore(subscribe, () => window.matchMedia(preference).matches, () => true);
+  const playing = !reduced && !(override ?? savedPause());
+  function setPaused(next) {
+    setOverride(next);
+    try { localStorage.setItem(pauseKey, String(next)); }
+    catch { /* Private browsing may block storage. Keep the in-memory setting. */ }
+  }
   return (
     <Playback.Provider value={{ playing, setPaused }}>
-      <main className="site-page home" data-paused={!playing}>{children}</main>
+      <main className="site-page" data-paused={!playing}>{children}</main>
     </Playback.Provider>
   );
 }
@@ -67,40 +81,42 @@ function Orbit({ front = false }) {
   );
 }
 
-export function Portrait({ src }) {
+export function Portrait() {
   const { playing } = useContext(Playback);
   return (
     <div className="hero__visual" aria-hidden="true">
       <Orbit />
-      <DitherVeil className="hero__dither" src={src} fit="contain" pattern="floyd"
+      <DitherVeil className="hero__dither" fit="contain" pattern="floyd"
         pixelSize={1.8} levels={3} palette="duotone" inkColor="#101010" paperColor="#f6f6f4"
         contrast={1.15} brightness={0.02} revealRadius={150} softness={0.75} linger={1.1}
         rimColor="#bdbdbd" rim={0.24} tintReveal interactive={playing} wander={false} clickBurst
         transparentBackground
       />
-      <Image className="hero__still" src={src} alt="" fill unoptimized loading="eager" crossOrigin="anonymous" />
+      <Image className="hero__still" src="/media/portrait-print.webp" alt="" fill unoptimized preload />
       <Orbit front />
     </div>
   );
 }
 
 export function Archive({ items }) {
+  const [host, near] = useNearViewport();
   const { playing } = useContext(Playback);
   return (
-    <>
-      <InfiniteMenu items={items} count={36} tileSize={0.58} zoom={1.5} pullBack={1.1}
-        stretch={0.72} inertia={0.62} autoplay={playing ? 5 : 0} intro={false}
+    <div ref={host} className="archive__menu">
+      {near && playing && <InfiniteMenu items={items} count={36} tileSize={0.58} zoom={1.5} pullBack={1.1}
+        stretch={0.72} inertia={0.62} autoplay={5} intro={false}
         grayscale dim={0.42} theme="dark" accentColor="#f1f1ef" backgroundColor="transparent"
-      />
+      />}
       <div className="archive__stills">
         {items.map(item => (
           <a key={item.title} href={item.link}>
-            <Image src={item.image} alt="" fill unoptimized crossOrigin="anonymous" />
+            {near && <Image src={item.image} alt="" fill unoptimized onError={replaceMissingPhoto} />}
+            <noscript><Image src={item.image} alt="" fill unoptimized /></noscript>
             <span>{item.title} ↗</span>
           </a>
         ))}
       </div>
-    </>
+    </div>
   );
 }
 
@@ -109,9 +125,9 @@ export function StoryDeck({ items }) {
   const deck = useRef(null);
   return (
     <div className="story__deck">
-      <CardSwap ref={deck} items={items} width={450} height={480} cardDistance={48}
+      <CardSwap ref={deck} items={items} width={440} height={510} cardDistance={48}
         verticalDistance={52} depth={90} skewAmount={5} visibleCards={3} delay={5200}
-        intro={false} autoplay={playing} pauseOnHover draggable cardRadius={12} theme="dark"
+        intro={false} autoplay={playing} pauseOnHover draggable={playing} motion={playing} cardRadius={12} theme="dark"
       />
       <div className="story__controls">
         <button type="button" onClick={() => deck.current?.prev()} aria-label="Previous photograph">←</button>

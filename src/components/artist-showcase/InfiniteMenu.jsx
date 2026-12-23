@@ -1,5 +1,7 @@
 'use client';
 
+import { replaceMissingPhoto } from '@/components/photos';
+import { getWebGL } from '@/components/webgl';
 import { useEffect, useRef, useState } from 'react';
 import './InfiniteMenu.css';
 
@@ -194,7 +196,7 @@ const InfiniteMenu = ({
   useEffect(() => {
     const root = rootRef.current;
     const canvas = canvasRef.current;
-    const gl = canvas?.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: true });
+    const gl = getWebGL(canvas, { alpha: true, premultipliedAlpha: true, antialias: true });
     if (!root || !canvas || !gl) return undefined;
     const vertex = compile(gl, gl.VERTEX_SHADER, VERTEX);
     const fragment = compile(gl, gl.FRAGMENT_SHADER, FRAGMENT);
@@ -294,6 +296,9 @@ const InfiniteMenu = ({
     };
     const loadItems = list => {
       const request = ++atlas.request;
+      state.started = false;
+      state.reveal = 0;
+      delete root.dataset.ready;
       const total = Math.max(1, list.length);
       atlas.cells = Math.ceil(Math.sqrt(total));
       atlas.cell = clamp(Math.floor(4096 / atlas.cells), 64, 512);
@@ -305,16 +310,10 @@ const InfiniteMenu = ({
       state.count = 0;
       layout();
       let pending = list.length;
-      if (!pending) state.started = true;
       list.forEach((item, index) => {
         const image = new Image();
-        image.crossOrigin = 'anonymous';
+        if (/^https?:/.test(item?.image)) image.crossOrigin = 'anonymous';
         image.decoding = 'async';
-        const done = () => {
-          pending -= 1;
-          if (pending <= 0) state.started = true;
-          wake();
-        };
         image.onload = () => {
           if (!alive || request !== atlas.request || !ctx) return;
           const size = atlas.cell;
@@ -330,11 +329,15 @@ const InfiniteMenu = ({
           ctx.drawImage(image, x + (size - width) / 2, y + (size - height) / 2, width, height);
           ctx.restore();
           atlas.dirty = true;
-          done();
+          // A failed image keeps the accessible list in place.
+          if (--pending === 0) {
+            state.started = true;
+            wake();
+          }
         };
-        image.onerror = () => {
+        image.onerror = event => {
           if (!alive || request !== atlas.request) return;
-          done();
+          replaceMissingPhoto(event);
         };
         image.src = item?.image ?? '';
       });
@@ -492,8 +495,9 @@ const InfiniteMenu = ({
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
       last = now;
       layout();
+      if (!state.started) return;
       if (atlas.dirty) uploadAtlas();
-      if (state.started) state.reveal = reduce ? 1 : Math.min(1, state.reveal + dt / 0.7);
+      state.reveal = reduce ? 1 : Math.min(1, state.reveal + dt / 0.7);
       const minSide = Math.min(state.width, state.height);
       if (drag.active) {
         if (drag.dx || drag.dy) {
@@ -547,7 +551,10 @@ const InfiniteMenu = ({
       const shiftTarget = state.layout === 'stacked' ? Math.min(0.3, 72 / state.height) : 0;
       state.shift += (shiftTarget - state.shift) * (reduce ? 1 : 1 - Math.exp(-dt * 6));
       render();
-      const busy = movingNow || Math.abs(target - state.camera) > 0.001 || Math.abs(shiftTarget - state.shift) > 0.0005 || Math.abs((movingNow ? 0 : 1) - state.settle) > 0.002 || state.reveal < 1 || atlas.dirty || !state.started;
+      if (state.reveal >= 1 && !root.hasAttribute('data-ready') && !gl.isContextLost() && gl.getError() === gl.NO_ERROR) {
+        root.dataset.ready = '';
+      }
+      const busy = movingNow || Math.abs(target - state.camera) > 0.001 || Math.abs(shiftTarget - state.shift) > 0.0005 || Math.abs((movingNow ? 0 : 1) - state.settle) > 0.002 || state.reveal < 1 || atlas.dirty;
       if (busy) raf = requestAnimationFrame(frame);
       else {
         last = 0;
@@ -654,8 +661,15 @@ const InfiniteMenu = ({
     visibility.observe(root);
     layout();
     resize();
-    root.dataset.ready = '';
+    const contextLost = () => {
+      delete root.dataset.ready;
+      alive = false;
+      clearTimeout(timer);
+      cancelAnimationFrame(raf);
+    };
+    canvas.addEventListener('webglcontextlost', contextLost);
     return () => {
+      canvas.removeEventListener('webglcontextlost', contextLost);
       delete root.dataset.ready;
       alive = false;
       cancelAnimationFrame(raf);

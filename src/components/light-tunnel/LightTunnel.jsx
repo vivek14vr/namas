@@ -1,5 +1,6 @@
 'use client';
 
+import { getWebGL } from '@/components/webgl';
 import { useEffect, useRef } from 'react';
 import './LightTunnel.css';
 
@@ -286,7 +287,7 @@ const LightTunnel = ({
   useEffect(() => {
     const container = containerRef.current;
     const canvas = canvasRef.current;
-    const gl = canvas?.getContext('webgl2', {
+    const gl = getWebGL(canvas, {
       alpha: true,
       premultipliedAlpha: true,
       antialias: false,
@@ -326,13 +327,13 @@ const LightTunnel = ({
       return rgb;
     };
 
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const pointer = { x: 0, y: 0, inside: false };
     const steer = { x: 0, y: 0 };
     const surge = { age: 10 };
     let time = 0;
     let drift = 0;
-    let reveal = settingsRef.current.intro && !reduce ? 0 : 1;
+    let reveal = settingsRef.current.intro && !reducedMotion.matches ? 0 : 1;
     let raf = 0;
     let last = 0;
     let visible = true;
@@ -397,6 +398,7 @@ const LightTunnel = ({
       const s = settingsRef.current;
       const dt = last ? clamp((now - last) / 1000, 0.0005, 0.05) : 1 / 60;
       last = now;
+      const reduce = reducedMotion.matches;
       const motion = reduce || s.paused ? 0 : 1;
       time += dt * s.speed * motion;
       drift += dt * (s.speed + 0.2) * motion;
@@ -450,7 +452,7 @@ const LightTunnel = ({
 
     const onPointerDown = event => {
       locate(event);
-      if (!pointer.inside || !settingsRef.current.clickSurge || reduce) return;
+      if (!pointer.inside || !settingsRef.current.clickSurge || reducedMotion.matches) return;
       surge.age = 0;
       wake();
     };
@@ -470,13 +472,16 @@ const LightTunnel = ({
 
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(container);
+    // The faded edge can remain onscreen after scrolling to the record.
+    // Leave the last frame in place instead of redrawing the entire tunnel.
+    const threshold = 0.12;
     const intersection = new IntersectionObserver(entries => {
-      visible = entries.some(entry => entry.isIntersecting);
+      visible = entries[entries.length - 1].intersectionRatio >= threshold;
       if (visible) {
         last = 0;
         wake();
       }
-    });
+    }, { threshold });
     intersection.observe(container);
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerdown', onPointerDown, { passive: true });

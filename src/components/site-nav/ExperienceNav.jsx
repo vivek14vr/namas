@@ -1,12 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import PillNav from '@/components/pill-nav/PillNav';
 
 const items = [
   { label: 'Home', href: '#top' },
   { label: 'Sound', href: '#sound' },
-  { label: 'Artists', href: '#artists' },
+  { label: 'Artists', href: '/artists' },
   { label: 'Concerts', href: '/concerts' },
   { label: 'Archive', href: '#work' },
   { label: 'Production', href: '#capabilities' },
@@ -14,10 +15,18 @@ const items = [
   { label: 'Contact', href: '#contact' }
 ];
 
+const innerItems = items.map(item => ({
+  ...item,
+  href: item.href === '#top' ? '/' : item.href.startsWith('#') ? '/' + item.href : item.href
+}));
+
 export default function ExperienceNav() {
+  const path = usePathname();
+  const home = path === '/';
   const [activeHref, setActiveHref] = useState('#top');
 
   useEffect(() => {
+    if (!home) return;
     const sections = items
       .filter(item => item.href.startsWith('#'))
       .map(item => document.querySelector(item.href))
@@ -36,12 +45,12 @@ export default function ExperienceNav() {
 
     sections.forEach(section => observer.observe(section));
     return () => observer.disconnect();
-  }, []);
+  }, [home]);
 
   return (
     <PillNav
-      items={items}
-      activeHref={activeHref}
+      items={home ? items : innerItems}
+      activeHref={home ? activeHref : path}
       theme="dark"
       layout="split"
       size="sm"
